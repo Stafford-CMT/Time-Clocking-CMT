@@ -11,10 +11,18 @@
  * Left out: the "-" (no suffix) row while it still says NO SUFFIX, and
  * suffixes CMS has no description for. Test contracts never get here
  * (cmsService drops them).
+ *
+ * Adding (addSelected) only ever ADDS what is ticked and still missing: it
+ * reads CMS again, then works the list out afresh inside the transaction, so
+ * a contract or suffix that arrived in between is never made twice. Saving
+ * is the Excel import's (lists, contracts, suffixes, then tiles for the new
+ * suffixes, on no one's dashboard).
  */
-const { getPool } = require('../config/db');
+const { getPool, withTransaction } = require('../config/db');
+const ApiError = require('../utils/ApiError');
+const { uid } = require('../utils/ids');
 const cmsService = require('./cmsService');
-const { readCurrent } = require('./contractImportService');
+const { readCurrent, save } = require('./contractImportService');
 const { upperCase, sentenceCase, titleCase } = require('../utils/textCase');
 
 const tidy = (text) => String(text ?? '').trim().replace(/\s+/g, ' ');
@@ -76,4 +84,46 @@ async function listNotSynced() {
   return { ok: true, ...compare(result.contracts, await readCurrent(getPool())) };
 }
 
-module.exports = { listNotSynced, compare };
+// What a selection would add. picks: ["4701", "4701|A", "4663|ZY"] (contract, or contract|suffix). A ticked suffix
+// of a contract that isn't in Time Slide brings its contract with it. Pure: nothing is saved.
+function planAdd(listed, picks, current) {
+  const picked = new Set((Array.isArray(picks) ? picks : []).map((p) => key(p)));
+  const report = { contracts: { add: [] }, suffixes: { add: [] }, newLists: { customers: [], machineTypes: [], suffixDescriptions: [] } };
+  const lists = Object.fromEntries(Object.entries(current.lists).map(([name, names]) => [name, new Set(names.map(key))]));
+  const addToList = (name, value) => { if (value && !lists[name].has(key(value))) { lists[name].add(key(value)); report.newLists[name].push(value); } };
+  const idByNumber = new Map(current.contracts.filter((c) => tidy(c.number)).map((c) => [key(c.number), c.id]));
+  for (const c of listed.contracts) {
+    const suffixes = c.suffixes.filter((s) => picked.has(key(`${c.number}|${s.letter}`)));
+    let contractId = idByNumber.get(key(c.number));
+    if (!c.inTimeSlide && !contractId && (picked.has(key(c.number)) || suffixes.length)) {
+      contractId = uid('info');
+      idByNumber.set(key(c.number), contractId);
+      report.contracts.add.push({ id: contractId, number: c.number, customer: c.customer, machine: c.machineType });
+      addToList('customers', c.customer); addToList('machineTypes', c.machineType);
+    }
+    if (!contractId) continue;
+    for (const s of suffixes) {
+      report.suffixes.add.push({ id: uid('suffix'), contractId, number: c.number, letter: s.letter, description: s.description });
+      addToList('suffixDescriptions', s.description);
+    }
+  }
+  return report;
+}
+
+async function addSelected(body) {
+  const picks = body && body.picks;
+  if (!Array.isArray(picks) || !picks.length) throw new ApiError(400, 'Tick the contracts or suffixes to add first.');
+  const result = await cmsService.kickedOffContracts();
+  if (!result.ok) return result;
+  return withTransaction(async (db) => {
+    await db.query('LOCK TABLE contract_info IN SHARE ROW EXCLUSIVE MODE'); // no Contract information save in between
+    const current = await readCurrent(db);
+    const report = planAdd(compare(result.contracts, current), picks, current);
+    await save(db, report);
+    const left = compare(result.contracts, await readCurrent(db));
+    const contractsTouched = new Set([...report.contracts.add.map((c) => c.number), ...report.suffixes.add.map((s) => s.number)]).size;
+    return { ok: true, added: { contracts: report.contracts.add.length, suffixes: report.suffixes.add.length, contractsTouched }, ...left };
+  });
+}
+
+module.exports = { listNotSynced, addSelected, compare, planAdd };

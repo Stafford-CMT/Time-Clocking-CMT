@@ -23,6 +23,14 @@ module.exports = {
       next(err);
     }
   },
+  // body: picks, e.g. ["4701", "4701|A"]. Adds only what is ticked and still missing; sends back what is left.
+  async cmsAdd(req, res, next) {
+    try {
+      res.json(await cmsSyncService.addSelected(req.body || {}));
+    } catch (err) {
+      next(err);
+    }
+  },
   // body: dataUrl (the .xlsx), apply (false = check only)
   async importWorkbook(req, res, next) {
     try {

@@ -181,4 +181,4 @@ async function importWorkbook(body) {
   });
 }
 
-module.exports = { workbook, importWorkbook, plan, readUpload, readCurrent }; // plan and readUpload: for checking without a database
+module.exports = { workbook, importWorkbook, plan, readUpload, readCurrent, save, LISTS }; // plan and readUpload: for checking without a database
