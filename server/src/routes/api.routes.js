@@ -30,6 +30,7 @@ router.get('/state', setupController.getState); // any logged-in session
 router.patch('/setup', setupController.patchSetup); // any logged-in session -- see setupController's comment
 
 router.get('/contract-info/workbook', requireRole('admin'), contractImportController.workbook); // Contract information as Excel, to add missing rows to
+router.get('/contract-info/cms', requireRole('admin'), contractImportController.cmsNotSynced); // CMS contracts/suffixes not in Time Slide yet; reads only
 router.post('/contract-info/import', requireRole('admin'), contractImportController.importWorkbook); // body: dataUrl, apply -- only adds; differences are reported, never saved
 
 router.get('/images', imagesController.list); // any logged-in session -- the tile picture library

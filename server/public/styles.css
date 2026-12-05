@@ -738,6 +738,8 @@ select option, select optgroup { background-color: var(--panel); color: var(--in
 .info-import-report details[open] summary { margin-bottom: 6px; }
 .info-import-summary { padding: 12px 14px; border-radius: 10px; background: var(--c-f3faf7); border: 1px solid var(--line); }
 .info-import-warn { color: var(--c-a55b46); }
+.info-import-report .info-cms-suffix td { border-bottom-style: dashed; }
+.info-import-report .info-cms-contract td { padding-top: 9px; }
 
 /* Tablets: a finger is the main pointer (laptops never match this). Operators clock on Android tablets in landscape and use
  * only the tiles and Edit times there, so those get fingertip-sized targets (about 40-44px). Touch behaviour is in app.js (byTouch). */
