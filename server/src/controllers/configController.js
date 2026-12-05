@@ -1,5 +1,6 @@
 'use strict';
 
+const cmsService = require('../services/cmsService');
 const sysproService = require('../services/sysproService');
 const sysproBrowseService = require('../services/sysproBrowseService');
 const sysproJobsService = require('../services/sysproJobsService');
@@ -34,6 +35,14 @@ async function testSysproEnet(req, res, next) {
 async function testSysproSql(req, res, next) {
   try {
     res.json(await sysproService.testSql());
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function testCms(req, res, next) {
+  try {
+    res.json(await cmsService.testConnection());
   } catch (err) {
     next(err);
   }
@@ -92,4 +101,4 @@ async function setWorkCentre(req, res, next) {
   }
 }
 
-module.exports = { getSyspro, saveSyspro, testSysproEnet, testSysproSql, listSysproTables, readSysproTable, sysproJobHours, listWorkCentres, setWorkCentre };
+module.exports = { testCms, getSyspro, saveSyspro, testSysproEnet, testSysproSql, listSysproTables, readSysproTable, sysproJobHours, listWorkCentres, setWorkCentre };

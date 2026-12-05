@@ -138,6 +138,10 @@
           <div><span class="section-kicker">Admins only</span><h2>Configuration</h2></div>
           <button class="add-button" id="config-save" type="submit" form="syspro-form" disabled>Save changes</button>
         </div>
+        <div class="table-card">
+          <div class="table-intro"><div><strong>CMS (contracts, read only)</strong><span>Where contracts and suffixes come from. The app key is made in CMS (Settings &gt; Connected apps) and kept in the server's .env as CMS_APP_KEY, not here.</span></div><button class="secondary-button" id="config-test-cms" type="button">Test connection</button></div>
+          <p class="config-test-result is-hidden" id="config-test-cms-result" role="status"></p>
+        </div>
         <form class="config-form" id="syspro-form" autocomplete="off">
           <div class="table-card">
             <div class="table-intro"><div><strong>Syspro e.net (web services)</strong><span>Used to post committed times into Syspro. Your Syspro administrator has these details.</span></div><button class="secondary-button" id="config-test-enet" type="button">Test connection</button></div>

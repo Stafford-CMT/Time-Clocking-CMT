@@ -61,6 +61,13 @@ module.exports = {
   mailFrom: (process.env.MAIL_FROM || '').trim(),
   appUrl: (process.env.APP_URL || '').trim() || (() => { try { return new URL(process.env.AZURE_REDIRECT_URI).origin; } catch { return ''; } })(),
 
+  // CMS, the master for contracts (read only). The key is made in CMS under
+  // Settings -> Connected apps and only ever used from this server.
+  cms: {
+    url: ((process.env.CMS_URL || '').trim() || 'https://cms.cliffeng.com').replace(/\/+$/, ''),
+    appKey: (process.env.CMS_APP_KEY || '').trim(),
+  },
+
   db: {
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT) || 5432,

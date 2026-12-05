@@ -82,6 +82,7 @@ router.get('/reports/contract-hours', reportsController.contractHours); // any l
 router.get('/config/syspro',requireRole('admin'), configController.getSyspro); // passwords come back only as "set" flags
 router.put('/config/syspro', requireRole('admin'), configController.saveSyspro);
 router.post('/config/syspro/test-enet', requireRole('admin'), configController.testSysproEnet);
+router.post('/config/cms/test', requireRole('admin'), configController.testCms); // reads kicked-off contracts from CMS; saves nothing
 router.post('/config/syspro/test-sql', requireRole('admin'), configController.testSysproSql);
 router.get('/config/syspro/tables', requireRole('admin'), configController.listSysproTables);
 router.get('/config/syspro/tables/:schema/:name', requireRole('admin'), configController.readSysproTable);
