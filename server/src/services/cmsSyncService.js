@@ -8,8 +8,10 @@
  * typed in Time Slide is kept. Names are shown in the lists' letter case, as
  * they would be saved.
  *
- * Left out: the "-" (no suffix) row while it still says NO SUFFIX, and
- * suffixes CMS has no description for. Test contracts never get here
+ * Left out: the "-" (no suffix) row while it still says NO SUFFIX,
+ * suffixes CMS has no description for, and RW: rework is marked on the time
+ * (Rework button) and sent to Syspro as contract + RW, so an RW tile would
+ * book ordinary time there with no rework reason. Test contracts never get here
  * (cmsService drops them).
  *
  * Adding (addSelected) only ever ADDS what is ticked and still missing: it
@@ -30,6 +32,7 @@ const key = (text) => tidy(text).toUpperCase();
 
 function wanted(suffix) {
   if (!suffix.description) return false;
+  if (key(suffix.letter) === 'RW') return false; // rework is the Rework button, never a tile
   if (suffix.letter === '-' && key(suffix.description) === 'NO SUFFIX') return false;
   return true;
 }
