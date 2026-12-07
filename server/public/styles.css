@@ -86,6 +86,7 @@ h2 { font-size: 27px; }
 .suffix-empty { color: var(--muted); text-align: center; }
 .col-icon { width: 44px; }
 .contract-info-table th, .contract-info-table td { padding: 10px 14px; }
+.contract-info-table .col-expand { width: 1%; padding-right: 0; } /* show/hide suffixes arrow, left of the contract number */
 .col-wide { width: 260px; }
 .col-narrow { width: 1%; white-space: nowrap; }
 .col-suffix-desc { width: 80%; }
@@ -740,8 +741,17 @@ select option, select optgroup { background-color: var(--panel); color: var(--in
 .info-import-warn { color: var(--c-a55b46); }
 .info-import-report .info-cms-suffix td { border-bottom-style: dashed; }
 .info-import-report .info-cms-contract td { padding-top: 9px; }
-.info-import-report .info-cms-pick { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.info-import-report .info-cms-pick input { width: 15px; height: 15px; margin: 0; accent-color: var(--teal-dark); }
+.info-import-report .info-cms-pick { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; cursor: pointer; } /* tick and dash are pictures, not text, so ticking never moves the row */
+/* Round tick, the same as a picked tile in Find a tile: empty ring, teal circle with a white tick, or a dash when only some suffixes are ticked */
+.info-import-report .info-cms-pick input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-items: center; box-sizing: border-box; width: 16px; height: 16px; margin: 0; padding: 0; border: 1.5px solid var(--line); border-radius: 50%; background: var(--panel); box-shadow: none; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; cursor: pointer; } /* padding 0: .modal input would otherwise pad it out and push the tick off centre */
+.info-import-report .info-cms-in { padding-left: 24px; } /* a contract already in Time Slide has no circle: keep its number lined up with the others */
+.info-import-report .info-cms-pick input:hover { border-color: var(--teal); }
+.info-import-report .info-cms-pick input:focus { box-shadow: none; }
+.info-import-report .info-cms-pick input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.info-import-report .info-cms-pick input:checked, .info-import-report .info-cms-pick input:indeterminate { border-color: var(--teal); background: var(--teal); }
+.info-import-report .info-cms-pick input:checked { background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.info-import-report .info-cms-pick input:indeterminate { background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 8h6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.info-import-report tbody tr:has(.info-cms-pick input:checked) td { background: var(--c-f3faf7); }
 
 /* Tablets: a finger is the main pointer (laptops never match this). Operators clock on Android tablets in landscape and use
  * only the tiles and Edit times there, so those get fingertip-sized targets (about 40-44px). Touch behaviour is in app.js (byTouch). */

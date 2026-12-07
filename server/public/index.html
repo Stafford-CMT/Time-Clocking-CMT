@@ -355,7 +355,7 @@
           <div class="table-scroll">
             <table class="contract-info-table">
               <thead>
-                <tr><th>Contract number</th><th><span class="th-with-action"><span>Machine type</span><button class="th-add-button" data-heading-add="machineType" type="button" title="Add a machine type" aria-label="Add a machine type"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v6M5 8h6"/></svg></button></span></th><th class="col-wide"><span class="th-with-action"><span>Customer name</span><button class="th-add-button" data-heading-add="customer" type="button" title="Add a customer" aria-label="Add a customer"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v6M5 8h6"/></svg></button></span></th><th>Sales Release</th><th>Order Confirmation</th><th class="col-icon"></th><th class="col-icon"></th></tr>
+                <tr><th class="col-expand" aria-label="Show suffixes"></th><th>Contract number</th><th><span class="th-with-action"><span>Machine type</span><button class="th-add-button" data-heading-add="machineType" type="button" title="Add a machine type" aria-label="Add a machine type"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v6M5 8h6"/></svg></button></span></th><th class="col-wide"><span class="th-with-action"><span>Customer name</span><button class="th-add-button" data-heading-add="customer" type="button" title="Add a customer" aria-label="Add a customer"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v6M5 8h6"/></svg></button></span></th><th>Sales Release</th><th>Order Confirmation</th><th class="col-icon"></th></tr>
               </thead>
               <tbody id="contract-info-rows"></tbody>
             </table>
@@ -422,7 +422,7 @@
     <div class="modal info-import-modal" role="dialog" aria-modal="true" aria-labelledby="info-cms-title">
       <div class="modal-header"><div><span class="section-kicker">Contract information · from CMS</span><h2 id="info-cms-title">Add contract</h2></div><button class="modal-close" id="close-info-cms" type="button" aria-label="Close add contract"><svg class="x-circle" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5.9 5.9l4.2 4.2M10.1 5.9l-4.2 4.2"/></svg></button></div>
       <div class="info-import-report" id="info-cms-report"></div>
-      <div class="modal-actions"><button class="secondary-button is-hidden" id="info-cms-manual" type="button" title="Admins: add a blank contract to fill in by hand, for one that is not in CMS">Add by hand</button><button class="add-button is-hidden" id="info-cms-add" type="button" disabled>Add selected</button></div>
+      <div class="modal-actions"><button class="secondary-button is-hidden" id="info-cms-manual" type="button" title="Admins: add a blank contract to fill in by hand, for one that is not in CMS">+ Add by hand</button><button class="add-button is-hidden" id="info-cms-add" type="button" disabled>Add selected</button></div>
     </div>
   </div>
   <!-- What each user type can do. Opened from the (i) beside User type in Manage lists -> Users; closes with its x only. -->
