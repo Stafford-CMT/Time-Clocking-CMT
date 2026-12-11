@@ -32,9 +32,9 @@ app.use(helmet({
       // per-request; not worth it for a LAN-only app serving no third-party content.
       scriptSrc: ["'self'", "'unsafe-inline'"],
       scriptSrcAttr: ["'unsafe-inline'"],
-      // styles.css @imports DM Sans / Space Grotesk from Google Fonts.
-      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      // Montserrat is served from public/fonts, so no outside font or style hosts.
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      fontSrc: ["'self'"],
       imgSrc: ["'self'", 'data:'],
       connectSrc: ["'self'"],
       // Production is HTTPS behind Caddy; locally (plain http://localhost)
@@ -60,6 +60,8 @@ app.get('/login.html', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'login.html'));
 });
 app.get('/favicon.svg', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'favicon.svg')));
+// The sign-in page uses Montserrat too, so the font files load before sign-in (they hold nothing private).
+app.use('/fonts', express.static(path.join(PUBLIC_DIR, 'fonts'), { maxAge: '30d' }));
 
 app.use('/api', requireAuth, apiRoutes);
 
