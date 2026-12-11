@@ -10,10 +10,12 @@ $pfc = New-Object System.Drawing.Text.PrivateFontCollection
 $pfc.AddFontFile("C:\Windows\Fonts\$FontFile")
 $fam = $pfc.Families[0]
 $blue = [System.Drawing.Color]::FromArgb(27,69,150)
+$Sq = 0.967   # the original Segoe pictures are squeezed to 96.7% width; Montserrat (standard design) is not squeezed
 $site = [System.Drawing.Bitmap]::FromFile("$img\site.png")
 
 function PathFor([string]$text, [float]$em) {
   $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $p.FillMode = [System.Drawing.Drawing2D.FillMode]::Winding   # Montserrat letters overlap their own pieces: Alternate would punch holes
   $p.AddString($text, $fam, 1, $em, (New-Object System.Drawing.PointF(0,0)), [System.Drawing.StringFormat]::GenericTypographic)
   return $p
 }
@@ -45,7 +47,7 @@ function Make([string[]]$lines, [float]$em, [int]$shift, [int]$textX) {
     $m = New-Object System.Drawing.Drawing2D.Matrix
     # the originals are ~3.3% narrower than Segoe UI Bold: squeeze horizontally
     $m.Translate($textX, $top + $i * ($cap + $gap) - $capTop)
-    $m.Scale(0.967, 1)
+    $m.Scale($Sq, 1)
     $m.Translate(-$b.Left, 0)
     $p.Transform($m)
     $g.FillPath($brush, $p)
@@ -63,7 +65,103 @@ function Diff($a, $b) {
   return "{0:P1} of ink pixels differ" -f ($n / [math]::Max($t,1))
 }
 
-function W([string]$t, [float]$em) { return (PathFor $t $em).GetBounds().Width * 0.967 }
+function W([string]$t, [float]$em) { return (PathFor $t $em).GetBounds().Width * $Sq }
+
+# ---- Standard design (11 Dec 2026): smaller ring, ONE text size for every picture, the suffix description wrapped onto up to 3 lines.
+$StdLogo = 0.62          # ring + C at 62% of the Site picture's size
+$StdLeft = 90            # ring's left edge
+$StdTextRight = 1200     # text never goes past here
+$StdMaxLines = 3
+$StdCentreY = 345        # middle of the white area above the bars
+
+function Wrap([string]$t, [float]$em, [float]$width) {
+  $lines = @(); $cur = ''
+  foreach ($word in $t -split ' ') {
+    $try = if ($cur) { "$cur $word" } else { $word }
+    if ((W $try $em) -le $width -or -not $cur) { $cur = $try } else { $lines += $cur; $cur = $word }
+  }
+  return @($lines + $cur)
+}
+
+function StdGeometry {
+  $ring = 400 * $StdLogo
+  $divX = $StdLeft + $ring + 40 * $StdLogo * 1.6
+  $textX = $divX + 30 * $StdLogo + 55
+  return @{ ring = $ring; divX = $divX; textX = $textX; width = $StdTextRight - $textX }
+}
+
+function MakeStd([string[]]$lines, [float]$em) {
+  $geo = StdGeometry
+  $bmp = New-Object System.Drawing.Bitmap 1280, 720
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'Half'
+  $g.Clear([System.Drawing.Color]::White)
+  $top = $StdCentreY - $geo.ring / 2
+  $g.DrawImage($site, (New-Object System.Drawing.RectangleF $StdLeft, $top, $geo.ring, $geo.ring), (New-Object System.Drawing.RectangleF 160, 160, 400, 400), 'Pixel')
+  $g.DrawImage($site, (New-Object System.Drawing.RectangleF $geo.divX, $top, (30 * $StdLogo), $geo.ring), (New-Object System.Drawing.RectangleF 595, 160, 30, 400), 'Pixel')
+  $g.InterpolationMode = 'NearestNeighbor'
+  $g.DrawImage($site, (New-Object System.Drawing.Rectangle 0, 670, 1280, 50), (New-Object System.Drawing.Rectangle 0, 670, 1280, 50), 'Pixel')
+  $hb = (PathFor 'H' $em).GetBounds(); $cap = $hb.Height; $capTop = $hb.Top
+  $gap = [math]::Round($cap * 0.55)
+  $block = $lines.Count * $cap + ($lines.Count - 1) * $gap
+  $y0 = $StdCentreY - $block / 2
+  $brush = New-Object System.Drawing.SolidBrush $blue
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $p = PathFor $lines[$i] $em; $b = $p.GetBounds()
+    $m = New-Object System.Drawing.Drawing2D.Matrix
+    $m.Translate($geo.textX, $y0 + $i * ($cap + $gap) - $capTop); $m.Scale($Sq, 1); $m.Translate(-$b.Left, 0)
+    $p.Transform($m); $g.FillPath($brush, $p)
+  }
+  $g.Dispose(); return $bmp
+}
+
+# Sentence case like Time Slide's suffix descriptions ("SHOP COMMISSIONING" -> "Shop commissioning"); Clifford keeps its capital.
+function Sentence([string]$t) { $s = $t.Trim().ToLower(); $s = $s.Substring(0,1).ToUpper() + $s.Substring(1); return ($s -replace '\bclifford\b', 'Clifford') }
+
+# The largest single text size at which EVERY description fits in $StdMaxLines lines.
+function StdEm([string[]]$texts) {
+  $geo = StdGeometry
+  for ($em = 120; $em -gt 20; $em -= 1) {
+    $ok = $true
+    foreach ($t in $texts) { if ((Wrap $t $em $geo.width).Count -gt $StdMaxLines -or ((Wrap $t $em $geo.width) | Where-Object { (W $_ $em) -gt $geo.width })) { $ok = $false; break } }
+    if ($ok) { return $em }
+  }
+  return 20
+}
+
+if ($Mode -eq 'standard') {
+  # Standard design text: Montserrat Bold (same font as the app), kept beside this script, not squeezed
+  $pfc2 = New-Object System.Drawing.Text.PrivateFontCollection; $pfc2.AddFontFile("$PSScriptRoot\Montserrat-Bold.ttf"); $fam = $pfc2.Families[0]; $Sq = 1.0
+  # code -> description exactly as CMS gives it, from the list the server uses. Writes <CODE>.png beside that list;
+  # -OutDir (optional) gets a contact sheet to check them at tile size.
+  $assets = Join-Path $PSScriptRoot '..\..\server\assets\tile-pictures'
+  $json = Get-Content (Join-Path $assets 'standard.json') -Raw | ConvertFrom-Json
+  $std = [ordered]@{}; $json.PSObject.Properties | ForEach-Object { $std[$_.Name] = $_.Value }
+  $texts = @($std.Values | ForEach-Object { Sentence $_ })
+  $em = StdEm $texts
+  $geo = StdGeometry
+  "one text size for all: em $em, text box $([math]::Round($geo.width))px wide"
+  # contact sheet: each picture at 320x180, the size range a tile shows it at, with its code underneath
+  $cols = 3; $tw = 320; $th = 180; $lab = 28
+  $rows = [math]::Ceiling($std.Count / $cols)
+  $sheet = New-Object System.Drawing.Bitmap ($cols * ($tw + 20) + 20), ($rows * ($th + $lab + 16) + 20)
+  $sg = [System.Drawing.Graphics]::FromImage($sheet); $sg.Clear([System.Drawing.Color]::FromArgb(235,240,239)); $sg.InterpolationMode = 'HighQualityBicubic'; $sg.SmoothingMode = 'AntiAlias'
+  $f = New-Object System.Drawing.Font 'Segoe UI', 11
+  $i = 0
+  foreach ($code in $std.Keys) {
+    $text = Sentence $std[$code]
+    $lines = Wrap $text $em $geo.width
+    $bmp = MakeStd $lines $em
+    $bmp.Save((Join-Path $assets "$code.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+    $x = 20 + ($i % $cols) * ($tw + 20); $y = 20 + [math]::Floor($i / $cols) * ($th + $lab + 16)
+    $sg.DrawImage($bmp, $x, $y, $tw, $th)
+    $sg.DrawString("$code  $text", $f, [System.Drawing.Brushes]::Black, $x, $y + $th + 4)
+    $bmp.Dispose(); $i++
+  }
+  if ($OutDir) { $sheet.Save("$OutDir\std-sheet.png", [System.Drawing.Imaging.ImageFormat]::Png) }
+  "$($std.Count) pictures written to $((Resolve-Path $assets).Path)"
+  exit
+}
 
 if ($Mode -eq 'make') {
   $pS = PathFor 'Site' 100; $big = 100 * 172 / $pS.GetBounds().Height        # Site/Shop size

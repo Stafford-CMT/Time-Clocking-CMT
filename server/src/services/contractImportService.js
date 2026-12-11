@@ -18,6 +18,7 @@
 const ExcelJS = require('exceljs');
 const { getPool, withTransaction } = require('../config/db');
 const setupRepo = require('../repositories/setupRepo');
+const standardPictures = require('./standardPicturesService');
 const ApiError = require('../utils/ApiError');
 const { uid } = require('../utils/ids');
 const { upperCase, sentenceCase, titleCase } = require('../utils/textCase');
@@ -168,6 +169,7 @@ async function save(db, report) {
     await db.query('INSERT INTO contract_info_suffixes (id, contract_info_id, letter, description, sort_order) VALUES ($1, $2, $3, $4, $5)', [s.id, s.contractId, s.letter, s.description, position]);
   }
   await setupRepo.syncContractTiles(db);
+  await standardPictures.fill(db); // a new standard-suffix tile gets its picture straight away
 }
 
 async function importWorkbook(body) {

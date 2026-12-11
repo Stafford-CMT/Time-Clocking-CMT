@@ -6,6 +6,7 @@ const imagesRepo = require('../repositories/imagesRepo');
 const teamService = require('./teamService');
 const clockService = require('./clockService');
 const costCentreService = require('./costCentreService');
+const standardPictures = require('./standardPicturesService');
 const { getPool, withTransaction } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const { LIST_CASE, sentenceCase } = require('../utils/textCase');
@@ -61,6 +62,7 @@ function demoSeedPatch() {
 
 async function ensureSeeded() {
   await withTransaction((db) => setupRepo.syncContractTiles(db)); // tiles for suffixes saved before tiles followed Contract information
+  await withTransaction((db) => standardPictures.ensureLibrary(db)); // standard-suffix pictures in the library and on their tiles
   const { rows } = await getPool().query('SELECT COUNT(*)::int AS n FROM contracts WHERE NOT system');
   if (rows[0].n === 0) {
     await applyPatch(demoSeedPatch());
@@ -132,6 +134,7 @@ async function applyPatch(patch, actor) {
       await setupRepo.replaceContractInfo(db, patch.contractInfo);
       await setupRepo.syncContractTiles(db);
     }
+    await standardPictures.fill(db); // new standard-suffix tiles, or ones a browser saved without their picture
   });
 }
 
